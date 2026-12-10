@@ -277,7 +277,7 @@ namespace eft_where_am_i
             }
 
             // 영구 주입 스크립트 (새로고침 시에도 유지되도록 웹 콘텐츠가 로딩되기 전에 주입)
-            await webView2.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(Constants.DEAD_ZONE_AUTO_PAN_SCRIPT);
+            await webView2.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(InjectedScripts.DeadZoneAutoPan);
 
             // WebView2 콘텐츠 메시지 수신 핸들러 등록
             webView2.CoreWebView2.WebMessageReceived += WebView2Content_WebMessageReceived;
@@ -592,7 +592,7 @@ namespace eft_where_am_i
             isTarkovMarketFullScreen = false;
 
             // 데드존 auto-pan 스크립트 재주입 (새 페이지 로드 시)
-            await jsExecutor.ExecuteScriptAsync(Constants.DEAD_ZONE_AUTO_PAN_SCRIPT);
+            await jsExecutor.ExecuteScriptAsync(InjectedScripts.DeadZoneAutoPan);
 
             // 앱에 저장된 Tarkov Market 언어 설정 적용
             await ApplyTarkovMarketPreferencesAsync();
@@ -616,7 +616,7 @@ namespace eft_where_am_i
             {
                 await jsExecutor.EnsureWhereAmIInputAsync();
 
-                await jsExecutor.ExecuteScriptAsync(Constants.ADD_DIRECTION_INDICATORS_SCRIPT);
+                await jsExecutor.ExecuteScriptAsync(InjectedScripts.DirectionIndicators());
             }
             catch (Exception ex)
             {
@@ -659,7 +659,7 @@ namespace eft_where_am_i
 
                 if (containerReady)
                 {
-                    await jsExecutor.ExecuteScriptAsync(Constants.ADD_DIRECTION_INDICATORS_SCRIPT);
+                    await jsExecutor.ExecuteScriptAsync(InjectedScripts.DirectionIndicators());
                     await jsExecutor.InjectQuestClickListenerAsync();
                     await RestoreQuestsAsync(appSettings.latest_map);
                 }
@@ -776,8 +776,8 @@ namespace eft_where_am_i
             await Task.Delay(4000);
             await ToggleTarkovMarketFullScreenAsync();
             await jsExecutor.EnsureWhereAmIInputAsync();
-            await jsExecutor.ExecuteScriptAsync(Constants.ADD_DIRECTION_INDICATORS_SCRIPT);
-            await jsExecutor.ExecuteScriptAsync(Constants.DEAD_ZONE_AUTO_PAN_SCRIPT);
+            await jsExecutor.ExecuteScriptAsync(InjectedScripts.DirectionIndicators());
+            await jsExecutor.ExecuteScriptAsync(InjectedScripts.DeadZoneAutoPan);
         }
 
         private async Task CheckLocationAsync()
@@ -792,7 +792,7 @@ namespace eft_where_am_i
             }
 
             // 첫 스크린샷이 초기화 지연보다 먼저 도착해도 Canvas 렌더링을 놓치지 않습니다.
-            await jsExecutor.ExecuteScriptAsync(Constants.ADD_DIRECTION_INDICATORS_SCRIPT);
+            await jsExecutor.ExecuteScriptAsync(InjectedScripts.DirectionIndicators());
 
             string filenameWithoutExt = screenshot.Replace(".png", "");
             if (!await jsExecutor.SetWhereAmIInputValueAsync(filenameWithoutExt))

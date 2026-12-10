@@ -4,9 +4,11 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-// Run the exact script injected by WebView2, without a browser or NuGet test dependencies.
-const constants = fs.readFileSync(path.join(__dirname, '../eft-where-am-i/Classes/Constants.cs'), 'utf8');
-const script = constants.match(/ADD_DIRECTION_INDICATORS_SCRIPT\s*=\s*@"([\s\S]*?)";/)[1].replace(/""/g, '"');
+const assets = path.join(__dirname, '../eft-where-am-i/assets');
+const source = fs.readFileSync(path.join(assets, 'js/inject/direction-indicators.js'), 'utf8');
+const svg = fs.readFileSync(path.join(assets, 'images/direction-indicator.svg'));
+const svgDataUrl = `data:image/svg+xml;base64,${svg.toString('base64')}`;
+const script = `(${source})(${JSON.stringify(svgDataUrl)});`;
 const screenshot = (quaternion = '0, 0, 0, 1') => `2026-10-08[12-00]_10, 20, 30_${quaternion}_0`;
 
 class Context
@@ -113,7 +115,7 @@ function environment(map = 'customs', rotation = 0)
         canvases.push(canvas);
         return canvas;
     }
-    return { sandbox, canvases, markers, overlays, observers, input, rotationButton, addCanvas, Element, inject: () => vm.runInContext(script, sandbox) };
+    return { sandbox, document, canvases, markers, overlays, observers, input, rotationButton, addCanvas, Element, inject: () => vm.runInContext(script, sandbox) };
 }
 
 // Representative native players-canvas frame: DPR transform, own dot, then optional squad dots.
@@ -245,6 +247,8 @@ test('legacy DOM markers retain their heading and inherit view rotation from the
     marker.className = 'marker';
     env.markers.push(marker);
     env.inject();
+    assert.match(env.document.head.children[0].textContent, /background-image: url\('/);
+    assert.ok(env.document.head.children[0].textContent.includes(svgDataUrl));
     assert.equal(marker.children.length, 1);
     assert.equal(marker.children[0].style.transform, 'translate(-50%, -100%) rotate(270deg)');
     assert.equal(marker.children[0].style.priority, 'important');

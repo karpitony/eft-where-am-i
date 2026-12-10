@@ -555,7 +555,7 @@ namespace eft_where_am_i.Classes
         {
             try
             {
-                string raw = await webView.CoreWebView2.ExecuteScriptAsync(Constants.READ_MARKER_POSITION_SCRIPT);
+                string raw = await webView.CoreWebView2.ExecuteScriptAsync(InjectedScripts.MarkerPosition);
                 if (string.IsNullOrEmpty(raw) || raw == "null") return (false, 0, 0);
 
                 string json = JsonConvert.DeserializeObject<string>(raw);
@@ -651,10 +651,7 @@ namespace eft_where_am_i.Classes
                     $"Success: scaleX={scaleX:F4}, scaleY={scaleY:F4}, offsetX={offsetX:F1}, offsetY={offsetY:F1}");
 
                 // Inject JS conversion functions
-                string injectScript = string.Format(
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    Constants.INJECT_CALIBRATION_FUNCTIONS,
-                    scaleX, scaleY, offsetX, offsetY);
+                string injectScript = InjectedScripts.FloorCalibration(scaleX, scaleY, offsetX, offsetY);
                 await webView.CoreWebView2.ExecuteScriptAsync(injectScript);
 
                 // Restore original input
@@ -675,7 +672,7 @@ namespace eft_where_am_i.Classes
         public async Task EnableFloorEditModeAsync(string existingZonesJson, string floorsJson)
         {
             // Inject overlay
-            await ExecuteScriptAsync(Constants.POLYGON_OVERLAY_SCRIPT);
+            await ExecuteScriptAsync(InjectedScripts.FloorPolygonOverlay);
 
             // Set existing zones data
             string escapedZonesJson = JsLiteral(existingZonesJson ?? "[]");
@@ -689,7 +686,7 @@ namespace eft_where_am_i.Classes
             await ExecuteScriptAsync("if(window.__renderFloorZones) window.__renderFloorZones(window.__floorEditorZones);");
 
             // Inject editor UI
-            await ExecuteScriptAsync(Constants.FLOOR_EDITOR_UI_SCRIPT);
+            await ExecuteScriptAsync(InjectedScripts.FloorEditorUi);
         }
 
         /// <summary>
